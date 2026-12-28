@@ -14,7 +14,7 @@ export default async function MatesPage() {
   const user = await createUser();
   if (!user) redirect("/");
 
-  const { requests, friends } = await getMyMates(user.clerkId);
+  const { requests, friends } = await getMyMates();
 
   return (
     <div className="min-h-screen p-6 pb-32 font-sans overflow-x-hidden bg-(--bg-paper)">

@@ -31,7 +31,6 @@ export default function OnboardingForm({ user }: OnboardingFormProps) {
 
     // 2. UPDATE SUBMISSION: Sending 'gender' to the backend
     const res = await updateUser({
-      clerkId: user.clerkId,
       homeStation: formData.homeStation,
       collegeStation: formData.collegeStation,
       startTime: formData.startTime,

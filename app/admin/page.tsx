@@ -1,4 +1,5 @@
 import { createUser, getPendingUsers, approveUser, rejectUser } from "@/actions/user.actions";
+import { isAdmin } from "@/lib/auth";
 import { redirect } from "next/navigation"; // <--- We will use this now
 
 // ... (Keep the approve/reject helper functions exactly the same) ...
@@ -15,13 +16,9 @@ async function reject(formData: FormData) {
 export default async function AdminPage() {
   const user = await createUser();
   
-  // 🔒 SECURITY CONFIGURATION
-  // Replace this string with the EXACT email you use to log in
-  const ADMIN_EMAILS = ["chugh.bhuwan@gmail.com"]; 
-  
-  // 1. Security Check
-  // If user is missing OR their email is not in the list -> KICK THEM OUT
-  if (!user || !ADMIN_EMAILS.includes(user.email)) {
+  // 🔒 SECURITY CHECK (the admin email list lives in lib/auth.ts)
+  // If user is missing OR is not an admin -> KICK THEM OUT
+  if (!user || !(await isAdmin())) {
     redirect("/"); 
   }
 
