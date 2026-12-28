@@ -4,6 +4,7 @@ import { SignedOut, SignedIn, SignInButton, UserButton } from "@clerk/nextjs";
 import { currentUser } from "@clerk/nextjs/server"; 
 import { createUser } from "@/actions/user.actions"; 
 import { redirect } from "next/navigation";
+import HowItWorks from "@/components/HowItWorks";
 
 export default async function Home() {
   const clerkUser = await currentUser();
@@ -23,7 +24,7 @@ export default async function Home() {
       
       {/* Background doodles */}
       <div className="absolute top-10 -left-5 text-9xl opacity-17 rotate-12">🚇</div>
-      <div className="absolute bottom-20 -right-5 text-9xl opacity-17 rotate-[-12]">🎒</div>
+      <div className="absolute top-36 -right-5 text-9xl opacity-17 rotate-[-12]">🎒</div>
 
       <div className="relative z-10 w-full max-w-md text-center">
         
@@ -62,7 +63,7 @@ export default async function Home() {
 
              <SignInButton mode="modal">
                 <button className="btn-sketch w-full py-4 font-bold text-lg mb-3 shadow-md hover:text-white">
-                  Log in with Email
+                  Log in or sign up
                 </button>
              </SignInButton>
              
@@ -72,11 +73,13 @@ export default async function Home() {
                 </button>
              </SignInButton>
           </div>
+
+          <HowItWorks />
         </SignedOut>
 
       </div>
       
-      <div className="absolute bottom-4 font-hand text-slate-400 text-xs">
+      <div className="mt-10 font-hand text-slate-400 text-xs">
         Made for Networking ✏️
       </div>
     </div>

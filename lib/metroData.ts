@@ -236,8 +236,3 @@ export const METRO_STATIONS = [
   { id: "gl-21", name: "Bahadurgarh City", line: "Green", index: 21 },
   { id: "gl-22", name: "Brigadier Hoshiyar Singh", line: "Green", index: 22 },
 ];
-
-export const LINES = ["Yellow", "Blue", "Red", "Magenta", "Pink", "Violet", "Green", "Airport Express"];
-export const getStationData = (name: string) => {
-    return METRO_STATIONS.find(s => s.name === name);
-};

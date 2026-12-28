@@ -5,7 +5,7 @@ import UserModel from "@/lib/models/User";
 import RequestModel from "@/lib/models/Request";
 import { currentUser } from "@clerk/nextjs/server";
 import { revalidatePath } from "next/cache";
-import { getStationData } from "@/lib/metroData";
+import { findRoute, findShared, MIN_SHARED_STOPS } from "@/lib/route";
 import { requireAdmin, requireUserId } from "@/lib/auth";
 
 // --- 1. CREATE / SYNC USER (Login) ---
@@ -149,8 +149,9 @@ export async function getMatches(
     const matches = await UserModel.find(query).select("_id clerkId firstName lastName homeStation collegeStation startTime imageUrl bio contactMethod friends todaysTime lastStatusUpdate gender isVerified");
 
     // 5. JS FILTERING (Time & Route Overlap)
-    const myHome = getStationData(currentUser.homeStation);
-    const myCollege = getStationData(currentUser.collegeStation);
+    const myRoute = findRoute(currentUser.homeStation, currentUser.collegeStation);
+    const theirRoutes = new Map(matches.map((m) => [m.clerkId, findRoute(m.homeStation, m.collegeStation)]));
+    const sharedRoutes = new Map(matches.map((m) => [m.clerkId, findShared(myRoute, theirRoutes.get(m.clerkId)!)]));
 
     let filteredMatches = matches.filter((match: any) => {
         
@@ -167,25 +168,8 @@ export async function getMatches(
 
         // B. ROUTE OVERLAP FILTER
         if (filterMode === "route") {
-            const theirHome = getStationData(match.homeStation);
-            const theirCollege = getStationData(match.collegeStation);
-
-            if (!myHome || !myCollege || !theirHome || !theirCollege) return false;
-
-            // Rule 1: Same Line
-            if (myHome.line !== theirHome.line) return false;
-
-            // Rule 2: Overlap Calculation
-            const myStart = Math.min(myHome.index, myCollege.index);
-            const myEnd = Math.max(myHome.index, myCollege.index);
-            const theirStart = Math.min(theirHome.index, theirCollege.index);
-            const theirEnd = Math.max(theirHome.index, theirCollege.index);
-
-            const overlapStart = Math.max(myStart, theirStart);
-            const overlapEnd = Math.min(myEnd, theirEnd);
-            const overlapCount = overlapEnd - overlapStart;
-
-            if (overlapCount < 4) return false;
+            const stopsTogether = sharedRoutes.get(match.clerkId)?.steps.length ?? 0;
+            if (stopsTogether < MIN_SHARED_STOPS) return false;
         }
 
         return true;
@@ -216,12 +200,21 @@ export async function getMatches(
         lastStatusUpdate: canSeeData ? matchObj.lastStatusUpdate : null,
         friendsCount: matchObj.friends ? matchObj.friends.length : 0,
         
+        // Route info for the card
+        homeLine: theirRoutes.get(match.clerkId)?.[0]?.line,
+        shared: sharedRoutes.get(match.clerkId) ?? null,
+
         // Add flags
         hasPendingRequest: sentRequestIds.includes(match.clerkId),
         hasIncomingRequest: incomingRequestIds.includes(match.clerkId),
         isFriend
       };
     });
+
+    // Route mode: longest ride together first
+    if (filterMode === "route") {
+      finalMatches.sort((a, b) => (b.shared?.steps.length ?? 0) - (a.shared?.steps.length ?? 0));
+    }
 
     return JSON.parse(JSON.stringify(finalMatches));
   } catch (error) {

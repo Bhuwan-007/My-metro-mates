@@ -17,7 +17,9 @@ export default function ContactLink({
   let finalLink = "#";
 
   if (method === "whatsapp") {
-  finalLink = `https://wa.me/${value.replace(/\D/g, "")}`;
+  // wa.me needs the country code, but the form only asks for the 10-digit number
+  const digits = value.replace(/\D/g, "").replace(/^0+/, "");
+  finalLink = `https://wa.me/${digits.length === 10 ? "91" + digits : digits}`;
     } else {
     const clean = value
         .replace("@", "")

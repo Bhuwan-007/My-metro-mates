@@ -10,6 +10,7 @@
   --highlight: #fff59d;      /* Yellow Highlighter */
   --tape: rgba(255, 255, 255, 0.6);
   --pen-color: #ea580c;
+  --shadow: #0f172a;         /* Hard card shadow */
 }
 
 .dark {
@@ -22,6 +23,7 @@
   --highlight: #dbb156;      /* Dark Gold */
   --tape: rgba(7, 6, 6, 0.1);
   --pen-color: #fbbf24;
+  --shadow: #475569;         /* Softer, so it doesn't glare on black */
 }
 
 /* Base Transition for everything */
@@ -112,6 +114,10 @@ body::before {
   background-position: 0 88%;
 }
 
+.dark .highlight-blue {
+  background-image: linear-gradient(120deg, #1d4ed8 0%, #1d4ed8 100%);
+}
+
 .underline-sketch {
     text-decoration-color: aquamarine;
     text-decoration-line: underline;
@@ -141,7 +147,8 @@ body::before {
 /* ... keep your existing CSS ... */
 
 /* FORCE FONT CLASSES */
-.font-kalam {
+.font-kalam,
+.font-hand {
   font-family: var(--font-kalam), cursive !important;
 }
 
