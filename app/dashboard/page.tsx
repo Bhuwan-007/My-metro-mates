@@ -8,6 +8,7 @@ import Link from "next/link";
 import StatusWidget from "@/components/StatusWidget";
 import BioWidget from "@/components/BioWidget";
 import InstallPrompt from "@/components/InstallPrompt";
+import { findRoute, groupByLine, LINE_COLORS } from "@/lib/route";
 import { Outfit } from "next/font/google";
 const outfit = Outfit({ subsets: ["latin"], weight: ['500'] }); // Load Super Bold
 
@@ -32,6 +33,9 @@ export default async function DashboardPage() {
   }
 
   if (!user.onboarded) redirect("/onboarding");
+
+  const legs = groupByLine(findRoute(user.homeStation, user.collegeStation) ?? []);
+  const totalStops = legs.reduce((sum, leg) => sum + leg.stops, 0);
 
   let activeTime = ""; 
   if (user.todaysTime && user.lastStatusUpdate) {
@@ -81,7 +85,12 @@ export default async function DashboardPage() {
             <div className="flex gap-5 items-stretch">
                 <div className="flex flex-col items-center pt-2">
                     <div className="w-5 h-5 rounded-full border-[3px] border-slate-900 bg-white"></div>
-                    <div className="w-1.5 flex-1 border-l-[3px] border-slate-900 border-dashed my-1"></div>
+                    {/* One coloured piece per metro line on the way */}
+                    <div className="w-2.5 flex-1 flex flex-col border-x-2 border-slate-900 dark:border-slate-300">
+                        {legs.map((leg, i) => (
+                            <div key={i} style={{ flex: leg.stops, backgroundColor: LINE_COLORS[leg.line] }}></div>
+                        ))}
+                    </div>
                     <div className="w-5 h-5 rounded-full border-[3px] border-slate-900 bg-slate-900"></div>
                 </div>
 
@@ -107,6 +116,20 @@ export default async function DashboardPage() {
                     </div>
                 </div>
             </div>
+
+            {/* Lines on the way */}
+            {totalStops > 0 && (
+                <div className="mt-6 pt-4 border-t-2 border-dashed border-slate-300 dark:border-slate-600 flex flex-wrap items-center gap-2 text-sm font-bold">
+                    {legs.map((leg, i) => (
+                        <span key={i} className="flex items-center gap-1.5">
+                            <span className="w-3 h-3 rounded-full border border-slate-900 dark:border-white" style={{ backgroundColor: LINE_COLORS[leg.line] }}></span>
+                            {leg.line}
+                            {i < legs.length - 1 && <span className="font-normal">→ change at {leg.to}</span>}
+                        </span>
+                    ))}
+                    <span className="ml-auto font-hand">{totalStops} {totalStops === 1 ? "stop" : "stops"}</span>
+                </div>
+            )}
         </div>
 
         {/* 2. STATUS STICKY NOTE */}

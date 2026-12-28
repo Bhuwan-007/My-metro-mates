@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { updateUser } from "@/actions/user.actions";
-import { METRO_STATIONS, LINES } from "@/lib/metroData"; 
+import StationPicker from "@/components/StationPicker";
 import { toast } from "sonner";
 
 interface OnboardingFormProps {
@@ -58,49 +58,17 @@ export default function OnboardingForm({ user }: OnboardingFormProps) {
           🚇 Your Daily Route
         </h3>
         
-        {/* Home Station */}
-        <div>
-          <label className="block text-sm font-medium text-gray-600 mb-1 ">Home Station</label>
-          <select
-            required
-            className="cursor-pointer w-full rounded-lg bg-black/50 border border-gray-700 p-3 text-white focus:border-blue-500 focus:outline-none"
-            value={formData.homeStation}
-            onChange={(e) => setFormData({ ...formData, homeStation: e.target.value })}
-          >
-            <option value="" disabled>Select Station</option>
-            {LINES.map((line) => (
-              <optgroup key={line} label={`${line} Line`}>
-                {METRO_STATIONS.filter(s => s.line === line).map((station) => (
-                  <option key={station.id} value={station.name}>
-                    {station.name}
-                  </option>
-                ))}
-              </optgroup>
-            ))}
-          </select>
-        </div>
+        <StationPicker
+          label="Home Station"
+          value={formData.homeStation}
+          onChange={(station) => setFormData({ ...formData, homeStation: station })}
+        />
 
-        {/* College Station */}
-        <div>
-          <label className="block text-sm font-medium text-gray-600 mb-1">College Station</label>
-          <select
-            required
-            className="cursor-pointer w-full rounded-lg bg-black/50 border border-gray-700 p-3 text-white focus:border-blue-500 focus:outline-none"
-            value={formData.collegeStation}
-            onChange={(e) => setFormData({ ...formData, collegeStation: e.target.value })}
-          >
-            <option value="" disabled>Select Station</option>
-            {LINES.map((line) => (
-              <optgroup key={line} label={`${line} Line`}>
-                {METRO_STATIONS.filter(s => s.line === line).map((station) => (
-                  <option key={station.id} value={station.name}>
-                    {station.name}
-                  </option>
-                ))}
-              </optgroup>
-            ))}
-          </select>
-        </div>
+        <StationPicker
+          label="College Station"
+          value={formData.collegeStation}
+          onChange={(station) => setFormData({ ...formData, collegeStation: station })}
+        />
 
         <div className="grid grid-cols-2 gap-4">
             {/* Start Time */}

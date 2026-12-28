@@ -5,6 +5,9 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import ConnectButton from "@/components/ConnectButton";
 import FilterBar from "@/components/FilterBar";
+import InviteFriends from "@/components/InviteFriends";
+import LineDot from "@/components/LineDot";
+import SharedRoute from "@/components/SharedRoute";
 
 export default async function SearchPage({ 
   searchParams 
@@ -24,6 +27,7 @@ export default async function SearchPage({
   );
   
   const isVerified = user.isVerified;
+  const isFiltered = params.time === "true" || params.mode === "route" || (!!params.gender && params.gender !== "all");
 
   return (
     <div className="min-h-screen p-6 pb-32 font-sans overflow-x-hidden bg-(--bg-paper) transition-colors duration-300">
@@ -32,7 +36,7 @@ export default async function SearchPage({
       <div className="relative mb-8 text-center -rotate-1">
         <div className="inline-block relative">
             {/* Dark Mode: Text becomes White */}
-            <h1 className="font-kalam text-5xl font-bold  relative z-10 drop-shadow-sm transition-colors">
+            <h1 className="font-kalam text-4xl sm:text-5xl font-bold  relative z-10 drop-shadow-sm transition-colors">
                 Find Travelers
             </h1>
             {/* Highlighter: Blue -> Dark Blue */}
@@ -64,9 +68,16 @@ export default async function SearchPage({
       <div className="space-y-6 max-w-md mx-auto">
         
         {matches.length === 0 && (
-            <div className="text-center py-10 opacity-50">
-                <p className="font-hand text-2xl dark:text-slate-400">No one here yet...</p>
-                <div className="text-4xl mt-2">🍃</div>
+            <div className="text-center py-8">
+                <div className="text-4xl mb-3">🍃</div>
+                <p className="font-hand text-2xl">{isFiltered ? "No one matches these filters" : "You're early!"}</p>
+                <p className="text-sm mt-1 mb-6 max-w-xs mx-auto">
+                    {isFiltered ? "Try removing a filter, or bring someone along." : "No one on your route yet. Bring a friend from your college."}
+                </p>
+                <InviteFriends />
+                {isFiltered && (
+                    <Link href="/search" className="block mt-4 text-sm font-bold underline">Clear filters</Link>
+                )}
             </div>
         )}
 
@@ -121,7 +132,7 @@ export default async function SearchPage({
 
                                     {/* HOME STATION TAG */}
                                     <span className="text-[12px] font-mono border border-slate-300 dark:border-slate-600 px-1.5 py-0.5 rounded opacity-80 inline-flex w-fit bg-slate-50/50 dark:bg-slate-800/50">
-                                        FROM: {match.homeStation}
+                                        <LineDot line={match.homeLine} />FROM: {match.homeStation}
                                     </span>
                                     
                                 </div>
@@ -148,6 +159,12 @@ export default async function SearchPage({
                         )}
                     </div>
                 </div>
+
+                {/* ROUTE YOU SHARE */}
+                <SharedRoute
+                    shared={match.shared}
+                    meetAt={match.collegeStation === user.collegeStation ? user.collegeStation : undefined}
+                />
 
                 {/* BIO: Yellow Note -> Dark Translucent Note */}
                 {match.bio && (
