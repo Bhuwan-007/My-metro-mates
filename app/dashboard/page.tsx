@@ -2,6 +2,7 @@ export const dynamic = 'force-dynamic';
 
 import { createUser } from "@/actions/user.actions";
 import { UserButton } from "@clerk/nextjs";
+import { currentUser } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import StatusWidget from "@/components/StatusWidget";
@@ -12,7 +13,24 @@ const outfit = Outfit({ subsets: ["latin"], weight: ['500'] }); // Load Super Bo
 
 export default async function DashboardPage() {
   const user = await createUser();
-  if (!user) redirect("/");
+  
+  if (!user) {
+    const clerkUser = await currentUser();
+    if (clerkUser) {
+      return (
+        <div className="min-h-screen flex items-center justify-center p-6 bg-(--bg-paper)">
+           <div className="paper-card p-6 text-center max-w-sm rotate-1">
+              <div className="tape"></div>
+              <h2 className="font-kalam text-2xl font-bold text-red-600 mb-2 mt-2">Database Error</h2>
+              <p className="font-mono text-sm text-slate-600 mb-6">Failed to load user profile. Please check your database connection.</p>
+              <UserButton />
+           </div>
+        </div>
+      );
+    }
+    redirect("/");
+  }
+
   if (!user.onboarded) redirect("/onboarding");
 
   let activeTime = ""; 

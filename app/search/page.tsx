@@ -18,7 +18,6 @@ export default async function SearchPage({
   if (!user.onboarded) redirect("/onboarding");
 
   const matches = await getMatches(
-      user.clerkId, 
       params.time === "true", 
       params.gender,
       params.mode

@@ -6,7 +6,7 @@ import RequestModel from "@/lib/models/Request";
 import { currentUser } from "@clerk/nextjs/server";
 import { revalidatePath } from "next/cache";
 import { getStationData } from "@/lib/metroData";
-import { redirect } from "next/navigation";
+import { requireAdmin, requireUserId } from "@/lib/auth";
 
 // --- 1. CREATE / SYNC USER (Login) ---
 export async function createUser() {
@@ -73,7 +73,6 @@ export async function updateIdCard(imageUrl: string) {
 
 // --- 3. UPDATE PROFILE (Onboarding) ---
 interface UpdateUserParams {
-  clerkId: string;
   homeStation: string;
   collegeStation: string;
   startTime: string;
@@ -85,10 +84,11 @@ interface UpdateUserParams {
 
 export async function updateUser(params: UpdateUserParams) {
   try {
+    const clerkId = await requireUserId();
     await connectDB();
     
     await UserModel.findOneAndUpdate(
-      { clerkId: params.clerkId },
+      { clerkId },
       {
         homeStation: params.homeStation,
         collegeStation: params.collegeStation,
@@ -112,12 +112,12 @@ export async function updateUser(params: UpdateUserParams) {
 
 // --- 4. SEARCH MATCHES (The Algorithm + Security Gate) ---
 export async function getMatches(
-    currentUserId: string, 
     filterTime?: boolean, 
     filterGender?: string,
     filterMode?: string
 ) {
   try {
+    const currentUserId = await requireUserId();
     await connectDB();
 
     // 1. Get Current User to check permissions
@@ -231,8 +231,9 @@ export async function getMatches(
 }
 
 // --- 5. GET MY MATES (Inbox) ---
-export async function getMyMates(currentUserId: string) {
+export async function getMyMates() {
   try {
+    const currentUserId = await requireUserId();
     await connectDB();
     const currentUser = await UserModel.findOne({ clerkId: currentUserId });
     if (!currentUser) return { requests: [], friends: [] };
@@ -278,6 +279,7 @@ function getLiveTime(user: any) {
 // Fetch users waiting for verification
 export async function getPendingUsers() {
   try {
+    await requireAdmin();
     await connectDB();
     const users = await UserModel.find({
       idCardUrl: { $exists: true, $ne: "" },
@@ -293,6 +295,7 @@ export async function getPendingUsers() {
 // Approve a user
 export async function approveUser(clerkId: string) {
   try {
+    await requireAdmin();
     await connectDB();
     await UserModel.findOneAndUpdate({ clerkId }, { isVerified: true });
     revalidatePath("/admin"); 
@@ -305,6 +308,7 @@ export async function approveUser(clerkId: string) {
 // Reject a user
 export async function rejectUser(clerkId: string, reason: string) {
   try {
+    await requireAdmin();
     await connectDB();
     await UserModel.findOneAndUpdate({ clerkId }, { 
         idCardUrl: "", 
