@@ -1,15 +1,21 @@
 export const dynamic = 'force-dynamic';
 
-import { SignedOut, SignInButton } from "@clerk/nextjs";
+import { SignedOut, SignedIn, SignInButton, UserButton } from "@clerk/nextjs";
 import { currentUser } from "@clerk/nextjs/server"; 
 import { createUser } from "@/actions/user.actions"; 
 import { redirect } from "next/navigation";
 
 export default async function Home() {
   const clerkUser = await currentUser();
+  let dbError = false;
+
   if (clerkUser) {
-    await createUser(); 
-    redirect("/dashboard");
+    const user = await createUser(); 
+    if (user) {
+      redirect("/dashboard");
+    } else {
+      dbError = true;
+    }
   }
 
   return (
@@ -34,6 +40,18 @@ export default async function Home() {
         <p className="font-mono text-slate-600 text-sm mb-10 bg-white inline-block px-2 py-1 border border-slate-300 rotate-1">
            *Connect with students on your route.*
         </p>
+
+        {/* Error State if DB Fails */}
+        <SignedIn>
+          {dbError && (
+            <div className="paper-card p-6 rotate-1 max-w-xs mx-auto text-center border-red-500 border-2">
+               <div className="tape"></div>
+               <p className="text-red-600 font-kalam text-xl font-bold mb-2 mt-2">Database Error</p>
+               <p className="text-sm text-slate-600 mb-4 font-mono">Could not connect to the database. Please check your connection or environment variables.</p>
+               <UserButton />
+            </div>
+          )}
+        </SignedIn>
 
         {/* Paper Card Login */}
         <SignedOut>
